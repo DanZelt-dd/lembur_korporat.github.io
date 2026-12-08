@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lembur Korporat: Pixel Tycoon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pixel-bg: #111622;
+            --pixel-panel: #1b2234;
+            --pixel-border: #090c14;
+            --pixel-accent: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: 'VT323', monospace;
+            background-color: var(--pixel-bg);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .font-pixel-title {
+            font-family: 'Press Start 2P', cursive;
+        }
+
+        .font-pixel-body {
+            font-family: 'VT323', monospace;
+        }
+
+        /* Bingkai Kotak Bergaya Retro Pixel */
+        .pixel-box {
+            background-color: var(--pixel-panel);
+            border: 4px solid var(--pixel-border);
+            box-shadow:
+                inset 3px 3px 0px rgba(255, 255, 255, 0.1),
+                inset -3px -3px 0px rgba(0, 0, 0, 0.45),
+                0 6px 0px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Tombol Pixel Interaktif */
+        .pixel-btn {
+            background-color: #2c354d;
+            border: 3px solid #090c14;
+            box-shadow:
+                inset 2px 2px 0px rgba(255, 255, 255, 0.16),
+                inset -2px -2px 0px rgba(0, 0, 0, 0.45),
+                0 3px 0 #090c14;
+            transition: transform 0.06s, filter 0.1s;
+            cursor: pointer;
+        }
+
+        .pixel-btn:hover:not(:disabled) {
+            filter: brightness(1.14);
+        }
+
+        .pixel-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow:
+                inset 2px 2px 0px rgba(0, 0, 0, 0.45),
+                0 0px 0 #090c14;
+        }
+
+        .pixel-btn:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+        }
+
+        .pixel-btn-gold {
+            background-color: #d97706;
+            color: #ffffff;
+            box-shadow:
+                inset 2px 2px 0px #fbbf24,
+                inset -2px -2px 0px #92400e,
+                0 3px 0 #090c14;
+        }
+
+        .pixel-btn-cyan {
+            background-color: #0284c7;
+            color: #ffffff;
+            box-shadow:
+                inset 2px 2px 0px #38bdf8,
+                inset -2px -2px 0px #075985,
+                0 3px 0 #090c14;
+        }
+
+        .pixel-btn-red {
+            background-color: #dc2626;
+            color: #ffffff;
+            box-shadow:
+                inset 2px 2px 0px #f87171,
+                inset -2px -2px 0px #991b1b,
+                0 3px 0 #090c14;
+        }
+
+        /* Tombol Floating Manajemen Kantor di Sebelah Kiri */
+        .floating-mgmt-btn {
+            background: linear-gradient(180deg, #06b6d4 0%, #0284c7 100%);
+            color: #ffffff;
+            border: 3px solid #090c14;
+            box-shadow:
+                inset 2px 2px 0px #67e8f9,
+                inset -2px -2px 0px #0369a1,
+                0 4px 0 #090c14,
+                0 0 18px rgba(6, 182, 212, 0.35);
+            transition: transform 0.08s, filter 0.12s;
+        }
+
+        .floating-mgmt-btn:hover {
+            filter: brightness(1.12);
+            transform: translateX(2px);
+        }
+
+        .floating-mgmt-btn:active {
+            transform: translateY(3px);
+            box-shadow:
+                inset 2px 2px 0px #0369a1,
+                0 1px 0 #090c14;
+        }
+
+        /* Panel Slide-Over Manajemen Kantor dari Kiri ke Kanan */
+        .mgmt-backdrop {
+            transition: opacity 0.2s ease;
+        }
+
+        .mgmt-drawer {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        canvas {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            cursor: pointer;
+        }
+
+        /* Custom Scrollbar Retro */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border: 2px solid #0d111a;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-2 sm:p-4">
+
+    <!-- HEADER / HUD ATAS -->
+    <header class="max-w-7xl w-full mx-auto mb-3">
+        <div class="pixel-box rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Judul & Siklus Waktu -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 bg-amber-500 border-2 border-black flex items-center justify-center rounded shadow-inner shrink-0">
+                    <span class="text-2xl">🏢</span>
+                </div>
+                <div>
+                    <h1 class="font-pixel-title text-xs sm:text-sm md:text-base text-amber-400 tracking-wide leading-snug">
+                        LEMBUR KORPORAT
+                    </h1>
+                    <div class="flex items-center gap-2 text-slate-300 text-base sm:text-lg leading-none mt-0.5">
+                        <span id="ui-time-badge" class="text-cyan-300 font-bold">☀️ Shift Siang</span>
+                        <span>•</span>
+                        <span>Pixel Office Tycoon</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistik Utama (Kas, Profit/dtk, Kondisi Mental Tim, KPI) -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <div class="bg-[#111622] border-2 border-black px-3 py-1.5 rounded">
+                    <div class="text-slate-400 text-xs sm:text-sm leading-none">KAS PERUSAHAAN</div>
+                    <div id="ui-money" class="font-pixel-title text-xs sm:text-sm text-emerald-400 mt-1">Rp 0</div>
+                </div>
+
+                <div class="bg-[#111622] border-2 border-black px-3 py-1.5 rounded">
+                    <div class="text-slate-400 text-xs sm:text-sm leading-none">PROFIT OTOMATIS</div>
+                    <div id="ui-dps" class="text-amber-300 text-lg sm:text-xl font-bold leading-none mt-1">+Rp 0 / dtk</div>
+                </div>
+
+                <div class="bg-[#111622] border-2 border-black px-3 py-1.5 rounded">
+                    <div class="text-slate-400 text-xs sm:text-sm leading-none">MENTAL TIM & BOS</div>
+                    <div id="ui-mental-hud" class="text-emerald-300 text-base sm:text-lg font-bold leading-none mt-1">😊 Bugar • ☕ Bos Santai</div>
+                </div>
+
+                <div class="bg-[#111622] border-2 border-black px-3 py-1.5 rounded hidden md:block">
+                    <div class="text-slate-400 text-xs sm:text-sm leading-none">TOTAL KPI</div>
+                    <div id="ui-kpi" class="text-cyan-300 text-lg sm:text-xl font-bold leading-none mt-1">0 KPI</div>
+                </div>
+
+                <!-- Kontrol Audio & Reset -->
+                <div class="flex items-center gap-2">
+                    <button id="btn-mute" class="pixel-btn px-2.5 py-2 rounded text-lg" title="Suara Efek 8-Bit">🔊</button>
+                    <button id="btn-reset" class="pixel-btn pixel-btn-red px-2.5 py-2 rounded text-xs font-pixel-title" title="Reset Data">RESET</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- TOMBOL FLOATING MANAJEMEN KANTOR DI SEBELAH KIRI -->
+    <button id="btn-floating-mgmt" class="floating-mgmt-btn fixed left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 px-2.5 sm:px-3 py-3.5 rounded-lg flex flex-col items-center gap-1.5 cursor-pointer" title="Buka Manajemen Kantor & Custom Aset (Auto-Pause)">
+        <span class="text-xl sm:text-2xl leading-none">📋</span>
+        <span class="font-pixel-title text-[8px] sm:text-[10px] leading-tight text-center">MANAJEMEN<br>KANTOR</span>
+        <span id="floating-notif-badge" class="hidden bg-red-500 text-white font-pixel-title text-[8px] px-1.5 py-0.5 rounded border border-black animate-bounce">UP!</span>
+    </button>
+
+    <!-- AREA UTAMA GAME -->
+    <main class="max-w-7xl w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        
+        <!-- KOLOM KIRI: KANVAS GEDUNG, SERVER BAWAH TANAH & PARKIRAN -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col relative">
+            <div class="pixel-box rounded-lg p-2.5 flex-1 flex flex-col relative overflow-hidden">
+                <!-- Banner Status Event Aktif -->
+                <div id="boost-banner" class="hidden absolute top-11 left-1/2 -translate-x-1/2 z-10 bg-amber-400 text-black font-pixel-title text-[9px] sm:text-xs px-3 py-2 border-2 border-black rounded shadow-lg animate-bounce whitespace-nowrap">
+                    ☕ KOPI MASSAL AKTIF! STRES NOL & PROFIT 2X (<span id="boost-timer">15</span>d)
+                </div>
+
+                <!-- Petunjuk Interaksi Atas Canvas -->
+                <div class="flex flex-wrap justify-between items-center gap-2 px-1 pb-2 text-slate-300 text-sm sm:text-base">
+                    <span>🖥️ Klik <b>Server Bawah Tanah</b> (+<span id="ui-click-val" class="text-cyan-300 font-bold">Rp 5</span>) | 💆 Klik <b>Staf Stres</b> untuk relaksasi!</span>
+                    <span id="ui-staff-count" class="text-amber-300 font-bold">Lantai: 1/4 | Staf: 1/4</span>
+                </div>
+
+                <!-- Wrapper Kanvas Responsif -->
+                <div id="canvas-container" class="relative w-full flex-1 min-h-[520px] sm:min-h-[620px] bg-[#090d16] border-2 border-black rounded overflow-hidden">
+                    <canvas id="officeCanvas" class="w-full h-full block"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- KOLOM KANAN: QUICK ACTION & RINGKASAN FASILITAS -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-3">
+            
+            <!-- QUICK ACTION: PANGGIL TEKNISI / KOPI MASSAL -->
+            <div class="pixel-box rounded-lg p-3">
+                <h2 class="font-pixel-title text-xs text-amber-400 mb-2 flex items-center justify-between">
+                    <span>⚡ AKSI CEPAT DIREKSI</span>
+                    <span id="ui-burnout-summary" class="text-emerald-400 font-pixel-body text-base font-bold">0 Burnout</span>
+                </h2>
+                <button id="btn-boost" class="pixel-btn pixel-btn-gold w-full py-2.5 px-3 rounded flex items-center justify-between text-left">
+                    <div>
+                        <div class="font-pixel-title text-[10px] sm:text-xs">☕ KOPI MASSAL & TEKNISI</div>
+                        <div class="text-base leading-tight mt-1 font-bold">Relaksasi semua staf sekaligus & 2X Profit (15d)!</div>
+                    </div>
+                    <div id="boost-status-badge" class="bg-black text-amber-300 font-pixel-title text-[10px] px-2 py-1.5 rounded shrink-0">
+                        SIAP!
+                    </div>
+                </button>
+            </div>
+
+            <!-- RINGKASAN UPGRADE CEPAT -->
+            <div class="pixel-box rounded-lg p-3 flex-1 flex flex-col overflow-hidden">
+                <div class="flex items-center justify-between border-b-2 border-slate-700 pb-2 mb-2.5">
+                    <h2 class="font-pixel-title text-xs text-cyan-400">🏗️ UPGRADE & FASILITAS</h2>
+                    <button id="btn-open-studio-quick" class="pixel-btn pixel-btn-cyan px-2 py-1 rounded text-[9px] font-pixel-title">
+                        🎨 SPRITE
+                    </button>
+                </div>
+
+                <div id="upgrade-list" class="flex-1 overflow-y-auto pr-1 space-y-2.5 max-h-[500px] lg:max-h-none">
+                    <!-- Item Upgrade di-render via JavaScript -->
+                </div>
+            </div>
+
+        </aside>
+    </main>
+
+    <!-- DRAWER SLIDE-OVER MANAJEMEN KANTOR (GESER DARI KIRI KE KANAN + AUTO PAUSE) -->
+    <div id="mgmt-drawer-overlay" class="mgmt-backdrop hidden fixed inset-0 bg-black/75 z-40 flex justify-start">
+        <aside id="mgmt-drawer-panel" class="mgmt-drawer pixel-box w-full max-w-lg h-full rounded-r-xl p-4 flex flex-col justify-between -translate-x-full overflow-hidden">
+            <div>
+                <div class="flex items-center justify-between border-b-2 border-slate-700 pb-3 mb-3">
+                    <div>
+                        <span class="inline-block bg-amber-400 text-black font-pixel-title text-[9px] px-2 py-0.5 rounded border border-black mb-1">
+                            ⏸ GAME DIJEDA (AUTO-PAUSE)
+                        </span>
+                        <h2 class="font-pixel-title text-xs sm:text-sm text-cyan-300">📋 MANAJEMEN KANTOR</h2>
+                    </div>
+                    <button id="btn-close-mgmt" class="pixel-btn pixel-btn-red px-3 py-1.5 rounded font-pixel-title text-xs" title="Tutup & Lanjutkan">
+                        ✕
+                    </button>
+                </div>
+
+                <!-- Ringkasan Kas & Profit -->
+                <div class="grid grid-cols-2 gap-2 mb-3 text-sm">
+                    <div class="bg-[#111622] border-2 border-black rounded p-2">
+                        <span class="text-slate-400 block text-xs">KAS TERSEDIA</span>
+                        <span id="drawer-ui-money" class="font-pixel-title text-xs text-emerald-400">Rp 0</span>
+                    </div>
+                    <div class="bg-[#111622] border-2 border-black rounded p-2">
+                        <span class="text-slate-400 block text-xs">PROFIT OTOMATIS</span>
+                        <span id="drawer-ui-dps" class="text-amber-300 font-bold text-base">+Rp 0 / dtk</span>
+                    </div>
+                </div>
+
+                <!-- Tab Navigasi Drawer: Upgrade vs Custom Asset Studio -->
+                <div class="grid grid-cols-2 gap-2 mb-3">
+                    <button id="tab-btn-upgrades" class="pixel-btn pixel-btn-cyan py-2 px-2 rounded font-pixel-title text-[10px]">
+                        🏢 UPGRADE KANTOR
+                    </button>
+                    <button id="tab-btn-assets" class="pixel-btn py-2 px-2 rounded font-pixel-title text-[10px]">
+                        🎨 CUSTOM ASSET STUDIO
+                    </button>
+                </div>
+            </div>
+
+            <!-- KONTEN TAB 1: UPGRADE KANTOR -->
+            <div id="drawer-tab-upgrades" class="flex-1 overflow-y-auto pr-1 space-y-2.5 my-1">
+                <!-- Diisi otomatis via JavaScript -->
+            </div>
+
+            <!-- KONTEN TAB 2: CUSTOM ASSET STUDIO (UPLOAD SPRITE PNG SENDIRI) -->
+            <div id="drawer-tab-assets" class="hidden flex-1 overflow-y-auto pr-1 space-y-3 my-1">
+                <div class="bg-[#111622] border-2 border-black rounded p-2.5 text-slate-300 text-base leading-snug">
+                    Unggah gambar <b class="text-cyan-300">PNG transparan</b> (disarankan ukuran piksel 16x16 hingga 64x64) untuk mengganti tampilan karakter, Bos, atau komputer secara instan!
+                </div>
+
+                <!-- Slot Upload Karyawan -->
+                <div class="bg-[#171d2b] border-2 border-black rounded p-2.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div id="preview-sprite-staff" class="w-11 h-11 bg-[#0d111a] border-2 border-black rounded flex items-center justify-center text-xl overflow-hidden">🧑‍💻</div>
+                        <div>
+                            <div class="font-bold text-lg text-white">Sprite Karyawan</div>
+                            <div id="status-sprite-staff" class="text-xs text-slate-400">Default Pixel Art</div>
+                        </div>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <label class="pixel-btn pixel-btn-cyan px-2.5 py-1.5 rounded text-xs font-bold cursor-pointer">
+                            UPLOAD
+                            <input type="file" accept="image/png,image/webp,image/gif" class="hidden" data-asset-key="staff">
+                        </label>
+                        <button class="pixel-btn pixel-btn-red px-2 py-1.5 rounded text-xs font-bold" data-reset-asset="staff">↺</button>
+                    </div>
+                </div>
+
+                <!-- Slot Upload Bos -->
+                <div class="bg-[#171d2b] border-2 border-black rounded p-2.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div id="preview-sprite-boss" class="w-11 h-11 bg-[#0d111a] border-2 border-black rounded flex items-center justify-center text-xl overflow-hidden">🤵</div>
+                        <div>
+                            <div class="font-bold text-lg text-white">Sprite Bos Besar</div>
+                            <div id="status-sprite-boss" class="text-xs text-slate-400">Default Pixel Art</div>
+                        </div>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <label class="pixel-btn pixel-btn-cyan px-2.5 py-1.5 rounded text-xs font-bold cursor-pointer">
+                            UPLOAD
+                            <input type="file" accept="image/png,image/webp,image/gif" class="hidden" data-asset-key="boss">
+                        </label>
+                        <button class="pixel-btn pixel-btn-red px-2 py-1.5 rounded text-xs font-bold" data-reset-asset="boss">↺</button>
+                    </div>
+                </div>
+
+                <!-- Slot Upload Komputer / Monitor -->
+                <div class="bg-[#171d2b] border-2 border-black rounded p-2.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div id="preview-sprite-pc" class="w-11 h-11 bg-[#0d111a] border-2 border-black rounded flex items-center justify-center text-xl overflow-hidden">🖥️</div>
+                        <div>
+                            <div class="font-bold text-lg text-white">Sprite Komputer Meja</div>
+                            <div id="status-sprite-pc" class="text-xs text-slate-400">Default CRT / LCD / PC</div>
+                        </div>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <label class="pixel-btn pixel-btn-cyan px-2.5 py-1.5 rounded text-xs font-bold cursor-pointer">
+                            UPLOAD
+                            <input type="file" accept="image/png,image/webp,image/gif" class="hidden" data-asset-key="pc">
+                        </label>
+                        <button class="pixel-btn pixel-btn-red px-2 py-1.5 rounded text-xs font-bold" data-reset-asset="pc">↺</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-3 border-t-2 border-slate-700 flex items-center justify-between gap-2">
+                <span class="text-slate-300 text-sm">Simulasi dijeda saat jendela ini dibuka.</span>
+                <button id="btn-resume-mgmt" class="pixel-btn pixel-btn-gold px-4 py-2 rounded font-pixel-title text-[10px] shrink-0">
+                    ▶ LANJUT MAIN
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- MODAL KONFIRMASI RESET (PENGGANTI ALERT/CONFIRM) -->
+    <div id="reset-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+        <div class="pixel-box max-w-sm w-full p-5 rounded-lg text-center">
+            <h3 class="font-pixel-title text-sm text-red-400 mb-3">⚠️ TUTUP PERUSAHAAN?</h3>
+            <p class="text-slate-200 text-lg mb-5">Semua progres lantai, karyawan, fasilitas, dan kas akan dihapus permanen.</p>
+            <div class="flex justify-center gap-3">
+                <button id="btn-cancel-reset" class="pixel-btn px-4 py-2 rounded font-pixel-title text-xs">BATAL</button>
+                <button id="btn-confirm-reset" class="pixel-btn pixel-btn-red px-4 py-2 rounded font-pixel-title text-xs">HAPUS DATA</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * LEMBUR KORPORAT: PIXEL TYCOON (EDISI LENGKAP)
+         * - 1..4 Lantai Kerja + Bos di Lantai Paling Atas (Lantai 2..5)
+         * - Burnout 4 Fase (Biasa, Malas, Marah, Teriak) + Klik Relaksasi
+         * - Perilaku Bos Dinamis (Duduk Ngopi -> Jalan Memantau -> Lari Panik)
+         * - Ruang Server Bawah Tanah + Area Parkiran & Semak-Semak + Siklus Langit Siang/Sore/Malam
+         * - AC Sentral (Partikel Dingin) & Pojok Pantri (Slot ke-5 Kanan) per Lantai
+         * - Floating Manajemen Kantor (Auto-Pause) + Custom Asset Studio (Upload PNG)
+         */
+
+        // --- 1. SISTEM AUDIO RETRO 8-BIT (WEB AUDIO API) ---
+        class RetroSound {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playTone(freq, type, duration, vol = 0.08, slideTo = null) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    if (slideTo) {
+                        osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+                    }
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) {}
+            }
+
+            playServerClick() {
+                this.playTone(440, 'square', 0.06, 0.06, 880);
+            }
+
+            playRelax() {
+                this.playTone(523.25, 'triangle', 0.08, 0.1, 659.25);
+                setTimeout(() => this.playTone(783.99, 'triangle', 0.14, 0.1, 1046.5), 60);
+            }
+
+            playUpgrade() {
+                const notes = [440, 554.37, 659.25, 880];
+                notes.forEach((n, i) => {
+                    setTimeout(() => this.playTone(n, 'square', 0.1, 0.08), i * 55);
+                });
+            }
+
+            playBoost() {
+                const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+                notes.forEach((n, i) => {
+                    setTimeout(() => this.playTone(n, 'triangle', 0.12, 0.1), i * 65);
+                });
+            }
+        }
+
+        const sfx = new RetroSound();
+
+        // --- 2. DATA & STATE PERMAINAN ---
+        const SAVE_KEY = 'lembur_korporat_v3_save';
+        const ASSET_KEY = 'lembur_korporat_custom_sprites';
+
+        const defaultState = {
+            money: 30,
+            kpi: 0,
+            unlockedFloors: 1,           // Awal mulai 1 Lantai Kerja + Bos di Lantai 2 (maks 4 lantai kerja + Bos di Lantai 5)
+            staffPerFloor: [1, 0, 0, 0], // Maks 4 meja per lantai
+            stressGrid: [
+                [0.10, 0, 0, 0],
+                [0, 0, 0, 0],
+                [0, 0, 0, 0],
+                [0, 0, 0, 0]
+            ],
+            pcTier: 0,                   // 0: CRT Jadul, 1: Monitor LCD Dual, 2: PC Workstation RGB
+            serverLevel: 1,              // Level Server Bawah Tanah (pendapatan klik)
+            acFloors: [false, false, false, false],     // AC Sentral per lantai
+            pantryFloors: [false, false, false, false]  // Pojok Pantri per lantai (slot ke-5 kanan)
+        };
+
+        let state = JSON.parse(JSON.stringify(defaultState));
+
+        // Custom Sprites (PNG Data URL -> Image Object)
+        const customSprites = {
+            staff: null,
+            boss: null,
+            pc: null
+        };
+        const customSpriteDataUrls = {
+            staff: null,
+            boss: null,
+            pc: null
+        };
+
+        // Status Event Boost & Pause
+        let boostActive = false;
+        let boostTimeLeft = 0;
+        let boostCooldown = 0;
+        let isPausedByMgmt = false;
+
+        // Status Animasi Bos Memantau
+        const bossState = {
+            x: 240,
+            dir: 1,
+            speech: "Kerja bagus tim!",
+            speechTimer: 4.0,
+            mode: 'calm' // 'calm' | 'patrol' | 'panic'
+        };
+
+        // Efek Visual & Interaksi Kanvas
+        let floatingTexts = [];
+        let particles = [];
+        let coldAirDrops = [];
+        let serverPulse = 0;
+        let interactiveHitboxes = []; // Menyimpan area klik Karyawan & Server
+
+        // --- 3. KONFIGURASI UPGRADE ---
+        const PC_TIERS = [
+            { name: "Monitor CRT Tabung", mult: 1.0, stressResist: 1.0 },
+            { name: "Monitor LCD Dual", mult: 2.2, stressResist: 0.85 },
+            { name: "PC Workstation RGB", mult: 4.5, stressResist: 0.70 }
+        ];
+
+        function getTotalStaff() {
+            return state.staffPerFloor.slice(0, state.unlockedFloors).reduce((a, b) => a + b, 0);
+        }
+
+        function getAcCount() {
+            return state.acFloors.slice(0, state.unlockedFloors).filter(Boolean).length;
+        }
+
+        function getPantryCount() {
+            return state.pantryFloors.slice(0, state.unlockedFloors).filter(Boolean).length;
+        }
+
+        const UPGRADES = [
+            {
+                id: 'hire_staff',
+                title: 'Rekrut Karyawan Chibi',
+                icon: '🧑‍💻',
+                desc: 'Tambah 1 staf pengetik di kubikel kosong.',
+                getCount: () => getTotalStaff(),
+                getMax: () => state.unlockedFloors * 4,
+                isMaxed: () => getTotalStaff() >= state.unlockedFloors * 4,
+                getCost: () => Math.floor(25 * Math.pow(1.48, getTotalStaff())),
+                buy: () => {
+                    for (let f = 0; f < state.unlockedFloors; f++) {
+                        if (state.staffPerFloor[f] < 4) {
+                            const slot = state.staffPerFloor[f];
+                            state.staffPerFloor[f]++;
+                            state.stressGrid[f][slot] = 0;
+                            break;
+                        }
+                    }
+                }
+            },
+            {
+                id: 'build_floor',
+                title: 'Bangun Lantai Baru',
+                icon: '🏗️',
+                desc: 'Tambah 1 lantai kerja (+4 meja) & naikkan Ruang Bos.',
+                getCount: () => state.unlockedFloors,
+                getMax: () => 4,
+                isMaxed: () => state.unlockedFloors >= 4,
+                getCost: () => Math.floor(350 * Math.pow(3.2, state.unlockedFloors - 1)),
+                buy: () => {
+                    if (state.unlockedFloors < 4) {
+                        const newFloor = state.unlockedFloors;
+                        state.unlockedFloors++;
+                        state.staffPerFloor[newFloor] = 1;
+                        state.stressGrid[newFloor][0] = 0;
+                    }
+                }
+            },
+            {
+                id: 'upgrade_pc',
+                title: () => state.pcTier === 0 ? 'Update Monitor LCD' : (state.pcTier === 1 ? 'Update PC Workstation' : 'PC Workstation Maks'),
+                icon: '🖥️',
+                desc: () => state.pcTier === 0
+                    ? 'Ganti CRT jadul ke LCD Dual (+120% profit & kurangi stres).'
+                    : (state.pcTier === 1 ? 'Upgrade ke PC RGB Ultrawide (+350% profit & jauh lebih adem).' : 'Seluruh meja memakai PC Workstation terbaik!'),
+                getCount: () => state.pcTier,
+                getMax: () => 2,
+                isMaxed: () => state.pcTier >= 2,
+                getCost: () => state.pcTier === 0 ? 180 : 1200,
+                buy: () => {
+                    if (state.pcTier < 2) state.pcTier++;
+                }
+            },
+            {
+                id: 'install_ac',
+                title: 'Pasang AC Sentral Lantai',
+                icon: '❄️',
+                desc: 'Pasang AC di tengah lantai (udara dingin perlambat burnout 35%).',
+                getCount: () => getAcCount(),
+                getMax: () => state.unlockedFloors,
+                isMaxed: () => getAcCount() >= state.unlockedFloors,
+                getCost: () => Math.floor(140 * Math.pow(2.1, getAcCount())),
+                buy: () => {
+                    for (let f = 0; f < state.unlockedFloors; f++) {
+                        if (!state.acFloors[f]) {
+                            state.acFloors[f] = true;
+                            break;
+                        }
+                    }
+                }
+            },
+            {
+                id: 'install_pantry',
+                title: 'Bangun Pojok Pantri',
+                icon: '☕',
+                desc: 'Buka pantri kopi & camilan di kanan lantai (+30% profit & relaksasi).',
+                getCount: () => getPantryCount(),
+                getMax: () => state.unlockedFloors,
+                isMaxed: () => getPantryCount() >= state.unlockedFloors,
+                getCost: () => Math.floor(210 * Math.pow(2.2, getPantryCount())),
+                buy: () => {
+                    for (let f = 0; f < state.unlockedFloors; f++) {
+                        if (!state.pantryFloors[f]) {
+                            state.pantryFloors[f] = true;
+                            break;
+                        }
+                    }
+                }
+            },
+            {
+                id: 'server_overclock',
+                title: 'Upgrade Rak Server',
+                icon: '🔌',
+                desc: 'Tingkatkan hasil klik Ruang Server Bawah Tanah.',
+                getCount: () => state.serverLevel,
+                getMax: () => 25,
+                isMaxed: () => state.serverLevel >= 25,
+                getCost: () => Math.floor(40 * Math.pow(1.55, state.serverLevel - 1)),
+                buy: () => {
+                    state.serverLevel++;
+                }
+            }
+        ];
+
+        // --- 4. KALKULASI EKONOMI & STATUS BURNOUT ---
+        // Fase Stres:
+        // 0: Biasa (< 0.35) -> 100% profit
+        // 1: Malas (0.35 - 0.68) -> 75% profit
+        // 2: Marah (0.68 - 0.99) -> 50% profit
+        // 3: Teriak / Burnout (>= 1.0) -> 0% profit
+        function getStressStage(stressVal) {
+            if (stressVal >= 1.0) return 3;
+            if (stressVal >= 0.68) return 2;
+            if (stressVal >= 0.35) return 1;
+            return 0;
+        }
+
+        function getStageEfficiency(stage) {
+            if (stage === 0) return 1.0;
+            if (stage === 1) return 0.75;
+            if (stage === 2) return 0.50;
+            return 0.0;
+        }
+
+        function getClickPower() {
+            const base = 5 * Math.pow(1.38, state.serverLevel - 1);
+            const boostMult = boostActive ? 2 : 1;
+            return Math.max(5, Math.floor(base * boostMult));
+        }
+
+        function getDPS() {
+            const pcMult = PC_TIERS[state.pcTier].mult;
+            const boostMult = boostActive ? 2 : 1;
+            let totalDps = 0;
+
+            for (let f = 0; f < state.unlockedFloors; f++) {
+                const floorBonus = (1 + f * 0.28) * (state.pantryFloors[f] ? 1.30 : 1.0);
+                const staffCount = state.staffPerFloor[f];
+                for (let s = 0; s < staffCount; s++) {
+                    const stage = getStressStage(state.stressGrid[f][s]);
+                    const eff = getStageEfficiency(stage);
+                    totalDps += (6 * pcMult * floorBonus * eff);
+                }
+            }
+
+            return totalDps * boostMult;
+        }
+
+        function formatRupiah(num) {
+            if (num >= 1e9) return 'Rp ' + (num / 1e9).toFixed(2) + ' M';
+            if (num >= 1e6) return 'Rp ' + (num / 1e6).toFixed(2) + ' Jt';
+            if (num >= 1e4) return 'Rp ' + (num / 1e3).toFixed(1) + ' Rb';
+            return 'Rp ' + Math.floor(num).toLocaleString('id-ID');
+        }
+
+        function formatNumber(num) {
+            if (num >= 1e6) return (num / 1e6).toFixed(2) + ' Jt';
+            if (num >= 1e3) return (num / 1e3).toFixed(1) + ' Rb';
+            return Math.floor(num).toLocaleString('id-ID');
+        }
+
+        // --- 5. PENYIMPANAN LOCALSTORAGE & CUSTOM SPRITE ---
+        function saveGame() {
+            try {
+                localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function loadGame() {
+            try {
+                const raw = localStorage.getItem(SAVE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = Object.assign({}, JSON.parse(JSON.stringify(defaultState)), parsed);
+                    if (!Array.isArray(state.staffPerFloor) || state.staffPerFloor.length < 4) {
+                        state.staffPerFloor = [1, 0, 0, 0];
+                    }
+                    if (!Array.isArray(state.stressGrid) || state.stressGrid.length < 4) {
+                        state.stressGrid = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+                    }
+                    if (!Array.isArray(state.acFloors) || state.acFloors.length < 4) {
+                        state.acFloors = [false, false, false, false];
+                    }
+                    if (!Array.isArray(state.pantryFloors) || state.pantryFloors.length < 4) {
+                        state.pantryFloors = [false, false, false, false];
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function applyCustomSpriteImage(key, dataUrl) {
+            if (!dataUrl) {
+                customSprites[key] = null;
+                customSpriteDataUrls[key] = null;
+                updateAssetPreviewUI(key, null);
+                return;
+            }
+            const img = new Image();
+            img.onload = () => {
+                customSprites[key] = img;
+                customSpriteDataUrls[key] = dataUrl;
+                updateAssetPreviewUI(key, dataUrl);
+            };
+            img.src = dataUrl;
+        }
+
+        function saveCustomSprites() {
+            try {
+                localStorage.setItem(ASSET_KEY, JSON.stringify(customSpriteDataUrls));
+            } catch (e) {}
+        }
+
+        function loadCustomSprites() {
+            try {
+                const raw = localStorage.getItem(ASSET_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    ['staff', 'boss', 'pc'].forEach(k => {
+                        if (parsed[k]) applyCustomSpriteImage(k, parsed[k]);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function updateAssetPreviewUI(key, dataUrl) {
+            const previewEl = document.getElementById(`preview-sprite-${key}`);
+            const statusEl = document.getElementById(`status-sprite-${key}`);
+            if (!previewEl || !statusEl) return;
+
+            const defaults = { staff: '🧑‍💻', boss: '🤵', pc: '🖥️' };
+            if (dataUrl) {
+                previewEl.innerHTML = `<img src="${dataUrl}" class="w-9 h-9 object-contain" style="image-rendering: pixelated;">`;
+                statusEl.textContent = 'Custom PNG Aktif';
+                statusEl.className = 'text-xs text-emerald-400 font-bold';
+            } else {
+                previewEl.textContent = defaults[key];
+                statusEl.textContent = 'Default Pixel Art';
+                statusEl.className = 'text-xs text-slate-400';
+            }
+        }
+
+        // --- 6. ENGINE RENDER PIXEL ART CANVAS ---
+        const canvas = document.getElementById('officeCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const LOGICAL_W = 480;
+        const ROOF_H = 38;
+        const FLOOR_H = 78;
+        const SERVER_H = 80;
+        const PARKING_H = 56;
+
+        function getLogicalHeight() {
+            // Total lantai = unlockedFloors (1..4) + 1 lantai Bos di atas + Server Bawah Tanah + Area Parkiran
+            const totalBuildingFloors = state.unlockedFloors + 1;
+            return ROOF_H + (totalBuildingFloors * FLOOR_H) + SERVER_H + PARKING_H + 12;
+        }
+
+        function pxRect(x, y, w, h, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+        }
+
+        // Siklus Langit Siang -> Sore -> Malam (berputar setiap ~2.5 menit)
+        function getSkyCycle(animTick) {
+            const phase = (animTick % 150) / 150; // 0..1
+            if (phase < 0.45) {
+                return {
+                    label: '☀️ Shift Siang',
+                    skyTop: '#1e3a8a',
+                    skyBottom: '#38bdf8',
+                    isNight: false,
+                    sunX: 52 + phase * 140,
+                    sunY: 20
+                };
+            } else if (phase < 0.72) {
+                return {
+                    label: '🌇 Lembur Sore',
+                    skyTop: '#4c1d95',
+                    skyBottom: '#ea580c',
+                    isNight: false,
+                    sunX: 115 + (phase - 0.45) * 180,
+                    sunY: 26
+                };
+            } else {
+                return {
+                    label: '🌙 Lembur Malam',
+                    skyTop: '#090d16',
+                    skyBottom: '#1e293b',
+                    isNight: true,
+                    sunX: 44,
+                    sunY: 16
+                };
+            }
+        }
+
+        // Gambar Semak-Semak Pixel Art di Kiri dan Kanan Gedung/Parkiran
+        function drawPixelBushes(xStart, baseY, count, isRightSide, animTick) {
+            for (let i = 0; i < count; i++) {
+                const sway = Math.sin(animTick * 2.4 + i * 1.4 + (isRightSide ? 1.5 : 0)) * 0.7;
+                const bx = isRightSide ? (xStart + i * 13) : (xStart - i * 13);
+                const by = baseY - (i % 2) * 2 + sway;
+
+                pxRect(bx - 7, by + 6, 14, 3, 'rgba(0, 0, 0, 0.45)');
+                pxRect(bx - 7, by - 2, 14, 8, '#14532d');
+                pxRect(bx - 5, by - 5, 10, 4, '#15803d');
+                pxRect(bx - 4, by - 4, 5, 2, '#22c55e');
+                pxRect(bx + 1, by - 2, 3, 2, '#4ade80');
+                if (i % 2 === 0) {
+                    pxRect(bx - 2, by - 1, 2, 2, '#facc15');
+                }
+            }
+        }
+
+        // Gambar Kucing Kantor Oranye di Dekat Semak Parkiran
+        function drawOfficeCat(x, y, animTick) {
+            const tailWag = Math.sin(animTick * 5) * 2;
+            const blink = Math.floor(animTick * 1.5) % 6 === 0;
+            // Badan kucing
+            pxRect(x - 4, y - 5, 8, 5, '#f97316');
+            pxRect(x - 3, y - 9, 6, 5, '#fb923c');
+            // Telinga
+            pxRect(x - 3, y - 11, 2, 2, '#ea580c');
+            pxRect(x + 1, y - 11, 2, 2, '#ea580c');
+            // Mata
+            if (!blink) {
+                pxRect(x - 2, y - 8, 1, 1, '#090d16');
+                pxRect(x + 1, y - 8, 1, 1, '#090d16');
+            }
+            // Ekor bergoyang
+            pxRect(x + 4, y - 4 + tailWag * 0.4, 3, 2, '#ea580c');
+            pxRect(x + 6, y - 6 + tailWag * 0.6, 2, 3, '#fb923c');
+        }
+
+        // Gambar Burung Kecil Hinggap / Terbang Dekat Semak Kanan
+        function drawPixelBird(x, y, animTick) {
+            const hop = Math.abs(Math.sin(animTick * 3.5)) * 2;
+            const by = y - hop;
+            pxRect(x - 3, by - 4, 6, 4, '#38bdf8');
+            pxRect(x - 4, by - 5, 3, 3, '#7dd3fc');
+            pxRect(x - 6, by - 4, 2, 1, '#facc15'); // Paruh
+            pxRect(x - 1, by, 1, 2, '#090d16');
+            pxRect(x + 1, by, 1, 2, '#090d16');
+        }
+
+        // Gambar Area Parkiran di Bagian Bawah Gedung
+        function drawParkingLot(parkingY, animTick, isNight) {
+            const pTop = parkingY;
+            const pH = PARKING_H;
+
+            // Aspal Parkiran
+            pxRect(0, pTop, LOGICAL_W, pH, '#1e293b');
+            pxRect(0, pTop, LOGICAL_W, 3, '#64748b'); // Trotoar pembatas
+
+            // Garis Slot Parkir Putih
+            const slotStartX = 68;
+            const slotSpacing = 56;
+            for (let s = 0; s <= 6; s++) {
+                const lx = slotStartX + s * slotSpacing;
+                pxRect(lx, pTop + 14, 2, pH - 22, '#cbd5e1');
+            }
+
+            // Garis Kuning Pembatas Bawah
+            pxRect(54, pTop + pH - 8, LOGICAL_W - 108, 2, '#facc15');
+
+            // Mobil 1: Sedan Biru
+            const c1x = 96;
+            const c1y = pTop + 21;
+            pxRect(c1x - 16, c1y + 14, 32, 4, 'rgba(0,0,0,0.45)');
+            pxRect(c1x - 15, c1y + 5, 30, 9, '#2563eb');
+            pxRect(c1x - 9, c1y, 17, 6, '#38bdf8');
+            pxRect(c1x - 8, c1y + 1, 15, 4, '#bae6fd');
+            pxRect(c1x - 11, c1y + 13, 6, 4, '#090d16');
+            pxRect(c1x + 6, c1y + 13, 6, 4, '#090d16');
+            if (isNight || Math.floor(animTick * 2) % 4 === 0) {
+                pxRect(c1x + 14, c1y + 8, 2, 3, '#fef08a');
+            }
+
+            // Mobil 2: Van / SUV Merah
+            const c2x = 208;
+            const c2y = pTop + 19;
+            pxRect(c2x - 17, c2y + 16, 34, 4, 'rgba(0,0,0,0.45)');
+            pxRect(c2x - 16, c2y + 3, 32, 12, '#dc2626');
+            pxRect(c2x - 12, c2y - 1, 22, 5, '#f87171');
+            pxRect(c2x - 11, c2y, 20, 3, '#e0f2fe');
+            pxRect(c2x - 12, c2y + 14, 6, 4, '#090d16');
+            pxRect(c2x + 7, c2y + 14, 6, 4, '#090d16');
+            if (isNight || Math.floor(animTick * 1.5) % 3 === 0) {
+                pxRect(c2x + 15, c2y + 8, 2, 3, '#fef08a');
+            }
+
+            // Mobil 3: Hatchback Kuning (muncul jika lantai >= 2)
+            if (state.unlockedFloors >= 2) {
+                const c3x = 264;
+                const c3y = pTop + 21;
+                pxRect(c3x - 15, c3y + 14, 30, 4, 'rgba(0,0,0,0.45)');
+                pxRect(c3x - 14, c3y + 5, 28, 9, '#eab308');
+                pxRect(c3x - 8, c3y + 1, 16, 5, '#fef08a');
+                pxRect(c3x - 10, c3y + 13, 5, 4, '#090d16');
+                pxRect(c3x + 6, c3y + 13, 5, 4, '#090d16');
+            }
+
+            // Kendaraan 4: Motor Kurir/Staf
+            const m1x = 320;
+            const m1y = pTop + 26;
+            pxRect(m1x - 9, m1y + 9, 18, 3, 'rgba(0,0,0,0.45)');
+            pxRect(m1x - 7, m1y + 6, 4, 4, '#090d16');
+            pxRect(m1x + 4, m1y + 6, 4, 4, '#090d16');
+            pxRect(m1x - 5, m1y + 3, 10, 4, '#10b981');
+            pxRect(m1x - 2, m1y, 5, 4, '#f8fafc');
+
+            // Semak-Semak Rimbun di Kiri dan Kanan Area Parkiran + Kucing & Burung
+            drawPixelBushes(46, pTop + pH - 8, 3, false, animTick);
+            drawPixelBushes(LOGICAL_W - 46, pTop + pH - 8, 3, true, animTick);
+            drawOfficeCat(56, pTop + pH - 8, animTick);
+            drawPixelBird(LOGICAL_W - 56, pTop + pH - 8, animTick);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = 'bold 6px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('🅿️ AREA PARKIRAN KANTOR', 68, pTop + 10);
+        }
+
+        // Gambar AC Sentral di Tengah Atas Tiap Lantai
+        function drawCentralAC(centerX, floorTopY, animTick) {
+            const acW = 46;
+            const acH = 12;
+            const x = centerX - acW / 2;
+            const y = floorTopY + 4;
+
+            // Unit AC Indoor
+            pxRect(x, y, acW, acH, '#e2e8f0');
+            pxRect(x + 1, y + 1, acW - 2, 4, '#f8fafc');
+            pxRect(x + 3, y + 8, acW - 6, 3, '#334155'); // Kisi angin
+            pxRect(x + acW - 7, y + 3, 3, 2, '#22c55e');  // Lampu power hijau
+
+            // Partikel Titik-Titik Udara Dingin Jatuh
+            for (let i = 0; i < 6; i++) {
+                const progress = ((animTick * 1.4 + i * 0.18) % 1);
+                const dx = x + 6 + i * 6.5 + Math.sin(animTick * 4 + i) * 1.5;
+                const dy = y + acH + 2 + progress * 22;
+                ctx.fillStyle = `rgba(125, 211, 252, ${1 - progress})`;
+                ctx.fillRect(Math.round(dx), Math.round(dy), 2, 2);
+            }
+        }
+
+        // Gambar Pojok Pantri di Posisi ke-5 (Kanan setelah 4 Kubikel)
+        function drawFloorPantry(x, floorBottomY, animTick) {
+            // Meja Kabinet Pantri
+            pxRect(x, floorBottomY - 22, 44, 22, '#78350f');
+            pxRect(x + 2, floorBottomY - 20, 40, 3, '#b45309');
+
+            // Dispenser Galon Air Biru
+            pxRect(x + 4, floorBottomY - 34, 11, 12, '#e2e8f0');
+            pxRect(x + 5, floorBottomY - 43, 9, 9, '#38bdf8');
+            pxRect(x + 6, floorBottomY - 41, 3, 5, '#bae6fd');
+
+            // Mesin Kopi Otomatis + Uap Hangat
+            pxRect(x + 18, floorBottomY - 33, 12, 11, '#1e293b');
+            pxRect(x + 21, floorBottomY - 29, 6, 5, '#090d16');
+            pxRect(x + 23, floorBottomY - 27, 3, 3, '#78350f'); // Cangkir
+            const steam = Math.sin(animTick * 5) * 2;
+            pxRect(x + 23, floorBottomY - 37 - Math.abs(steam), 2, 3, 'rgba(255,255,255,0.65)');
+
+            // Toples Camilan
+            pxRect(x + 33, floorBottomY - 30, 8, 8, '#fde047');
+            pxRect(x + 33, floorBottomY - 32, 8, 2, '#ef4444');
+
+            ctx.fillStyle = '#fde68a';
+            ctx.font = 'bold 5px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('PANTRI', x + 22, floorBottomY - 46);
+        }
+
+        // Gambar Meja Kubikel + Komputer (CRT / LCD / PC Workstation / Custom PNG)
+        function drawCubicleDesk(x, floorBottomY, pcTier, animTick, hasStaff) {
+            // Sekat Kubikel Belakang
+            pxRect(x, floorBottomY - 42, 66, 42, '#334155');
+            pxRect(x + 2, floorBottomY - 40, 62, 38, '#475569');
+            pxRect(x, floorBottomY - 42, 66, 2, '#94a3b8');
+
+            // Daun Meja Kerja
+            pxRect(x + 2, floorBottomY - 18, 62, 4, '#b45309');
+            pxRect(x + 4, floorBottomY - 14, 4, 14, '#78350f');
+            pxRect(x + 56, floorBottomY - 14, 4, 14, '#78350f');
+
+            // Jika ada Custom Sprite PC yang diupload user
+            if (customSprites.pc) {
+                ctx.drawImage(customSprites.pc, Math.round(x + 18), Math.round(floorBottomY - 38), 28, 20);
+                return;
+            }
+
+            const screenGlow = hasStaff && (Math.floor(animTick * 8) % 2 === 0);
+
+            if (pcTier === 0) {
+                // Tier 0: Monitor CRT Tabung Jadul
+                pxRect(x + 22, floorBottomY - 33, 20, 13, '#d6d3d1');
+                pxRect(x + 24, floorBottomY - 31, 16, 9, screenGlow ? '#22c55e' : '#14532d');
+                pxRect(x + 28, floorBottomY - 20, 8, 2, '#a8a29e');
+                // Keyboard beige
+                pxRect(x + 21, floorBottomY - 19, 20, 2, '#e7e5e4');
+            } else if (pcTier === 1) {
+                // Tier 1: Monitor LCD Dual
+                pxRect(x + 14, floorBottomY - 34, 17, 12, '#0f172a');
+                pxRect(x + 15, floorBottomY - 33, 15, 10, screenGlow ? '#38bdf8' : '#0369a1');
+                pxRect(x + 33, floorBottomY - 34, 17, 12, '#0f172a');
+                pxRect(x + 34, floorBottomY - 33, 15, 10, screenGlow ? '#38bdf8' : '#0369a1');
+                pxRect(x + 21, floorBottomY - 22, 4, 4, '#334155');
+                pxRect(x + 40, floorBottomY - 22, 4, 4, '#334155');
+            } else {
+                // Tier 2: PC Workstation Ultrawide + Casing RGB
+                pxRect(x + 14, floorBottomY - 35, 32, 13, '#090d16');
+                pxRect(x + 15, floorBottomY - 34, 30, 11, screenGlow ? '#a855f7' : '#581c87');
+                pxRect(x + 28, floorBottomY - 22, 4, 4, '#64748b');
+                // Casing PC Tower RGB di kanan meja
+                pxRect(x + 49, floorBottomY - 33, 10, 15, '#0f172a');
+                const rgbColor = ['#ef4444', '#22c55e', '#38bdf8', '#f59e0b'][Math.floor(animTick * 4) % 4];
+                pxRect(x + 51, floorBottomY - 31, 2, 11, rgbColor);
+            }
+        }
+
+        // Gambar Karakter Chibi Karyawan dengan 4 Ekspresi Burnout
+        function drawChibiWorker(x, floorBottomY, stage, seed, animTick) {
+            const hairColors = ['#1e293b', '#78350f', '#b91c1c', '#4338ca'];
+            const shirtColors = ['#3b82f6', '#10b981', '#8b5cf6', '#ec4899'];
+            const hair = hairColors[seed % hairColors.length];
+            const shirt = shirtColors[(seed + 1) % shirtColors.length];
+
+            // Kursi kantor
+            pxRect(x - 8, floorBottomY - 13, 16, 3, '#1e293b');
+            pxRect(x - 2, floorBottomY - 10, 4, 10, '#0f172a');
+
+            // Jika user mengunggah Custom Sprite Karyawan
+            if (customSprites.staff) {
+                const bobY = stage === 0 ? Math.sin(animTick * 12 + seed) * 1.2 : 0;
+                ctx.drawImage(customSprites.staff, Math.round(x - 14), Math.round(floorBottomY - 40 + bobY), 28, 28);
+            } else {
+                // Animasi gerak sesuai fase stres
+                let headY = floorBottomY - 32;
+                let headX = x - 7;
+                let skinColor = '#fed7aa';
+
+                if (stage === 0) {
+                    // Biasa: mengetik cepat
+                    headY += Math.sin(animTick * 14 + seed) * 1;
+                } else if (stage === 1) {
+                    // Malas: kepala terkulai lesu
+                    headY += 2 + Math.sin(animTick * 3 + seed) * 1;
+                } else if (stage === 2) {
+                    // Marah: muka merah & bergetar
+                    skinColor = '#f87171';
+                    headX += Math.sin(animTick * 28) * 1.2;
+                } else if (stage === 3) {
+                    // Teriak / Burnout: muka pucat kebiruan & bergetar hebat
+                    skinColor = '#bfdbfe';
+                    headX += Math.sin(animTick * 35) * 1.6;
+                }
+
+                // Badan Chibi
+                pxRect(x - 6, floorBottomY - 20, 12, 8, shirt);
+
+                // Tangan mengetik / mengangkat tangan
+                if (stage === 0) {
+                    const armL = (Math.floor(animTick * 16 + seed) % 2) * 2;
+                    const armR = ((Math.floor(animTick * 16 + seed) + 1) % 2) * 2;
+                    pxRect(x - 8, floorBottomY - 21 - armL, 3, 4, skinColor);
+                    pxRect(x + 5, floorBottomY - 21 - armR, 3, 4, skinColor);
+                } else if (stage === 3) {
+                    // Tangan terangkat panik
+                    pxRect(x - 9, floorBottomY - 28, 3, 7, skinColor);
+                    pxRect(x + 6, floorBottomY - 28, 3, 7, skinColor);
+                }
+
+                // Kepala & Rambut Chibi
+                pxRect(headX, headY, 14, 12, skinColor);
+                pxRect(headX - 1, headY - 2, 16, 5, hair);
+                pxRect(headX - 1, headY + 2, 2, 5, hair);
+                pxRect(headX + 13, headY + 2, 2, 5, hair);
+
+                // Ekspresi Wajah
+                if (stage === 0) {
+                    // Biasa (fokus mengetik)
+                    pxRect(headX + 3, headY + 6, 2, 2, '#090d16');
+                    pxRect(headX + 9, headY + 6, 2, 2, '#090d16');
+                } else if (stage === 1) {
+                    // Malas (mata sayu + menguap)
+                    pxRect(headX + 3, headY + 7, 3, 1, '#090d16');
+                    pxRect(headX + 8, headY + 7, 3, 1, '#090d16');
+                    pxRect(headX + 6, headY + 9, 3, 2, '#9a3412');
+                } else if (stage === 2) {
+                    // Marah (alis menukik + mulut geram)
+                    pxRect(headX + 3, headY + 5, 3, 1, '#7f1d1d');
+                    pxRect(headX + 8, headY + 5, 3, 1, '#7f1d1d');
+                    pxRect(headX + 3, headY + 7, 2, 2, '#090d16');
+                    pxRect(headX + 9, headY + 7, 2, 2, '#090d16');
+                    pxRect(headX + 4, headY + 10, 6, 2, '#ffffff');
+                } else if (stage === 3) {
+                    // Teriak (mulut menganga lebar)
+                    pxRect(headX + 3, headY + 5, 2, 2, '#ffffff');
+                    pxRect(headX + 9, headY + 5, 2, 2, '#ffffff');
+                    pxRect(headX + 4, headY + 8, 6, 4, '#7f1d1d');
+                }
+            }
+
+            // Efek Partikel Ekspresi di Atas Kepala
+            if (stage === 1) {
+                // Zzz Mengantuk
+                const zOff = (animTick * 8) % 8;
+                ctx.fillStyle = '#bae6fd';
+                ctx.font = 'bold 6px monospace';
+                ctx.fillText('zZ', x + 8, floorBottomY - 35 - zOff);
+            } else if (stage === 2) {
+                // Uap Marah Keluar dari Telinga
+                const puff = (animTick * 12) % 8;
+                pxRect(x - 12 - puff * 0.5, floorBottomY - 31 - puff, 3, 3, 'rgba(248, 113, 113, 0.85)');
+                pxRect(x + 9 + puff * 0.5, floorBottomY - 31 - puff, 3, 3, 'rgba(248, 113, 113, 0.85)');
+            } else if (stage === 3) {
+                // Roh Melayang Keluar dari Kepala (Burnout!)
+                const ghostY = floorBottomY - 46 + Math.sin(animTick * 5 + seed) * 3;
+                ctx.fillStyle = 'rgba(186, 230, 253, 0.82)';
+                ctx.fillRect(Math.round(x - 5), Math.round(ghostY), 10, 10);
+                ctx.fillRect(Math.round(x - 4), Math.round(ghostY - 2), 8, 2);
+                pxRect(x - 3, ghostY + 3, 2, 2, '#0f172a');
+                pxRect(x + 1, ghostY + 3, 2, 2, '#0f172a');
+
+                // Tanda Seru Merah Berkedip agar pemain tahu harus diklik
+                if (Math.floor(animTick * 6) % 2 === 0) {
+                    ctx.fillStyle = '#ef4444';
+                    ctx.font = 'bold 8px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('!KLIK!', x, ghostY - 5);
+                }
+            }
+        }
+
+        // Gambar Ruangan Bos di Lantai Paling Atas (Lantai 2..5)
+        function drawBossPenthouse(bLeft, bWidth, floorTopY, animTick) {
+            const floorBottomY = floorTopY + FLOOR_H;
+
+            // Dinding Kayu Mewah & Jendela Panorama
+            pxRect(bLeft + 4, floorTopY + 4, bWidth - 8, FLOOR_H - 6, '#29201e');
+            pxRect(bLeft + 18, floorTopY + 12, 130, 34, '#0c4a6e');
+            pxRect(bLeft + 20, floorTopY + 14, 126, 30, '#0284c7');
+            // Siluet gedung luar jendela
+            pxRect(bLeft + 30, floorTopY + 24, 18, 20, '#0f172a');
+            pxRect(bLeft + 62, floorTopY + 19, 22, 25, '#1e293b');
+            pxRect(bLeft + 104, floorBottomY - 52, 20, 18, '#0f172a');
+
+            // Karpet Merah Eksekutif
+            pxRect(bLeft + 14, floorBottomY - 5, bWidth - 28, 3, '#991b1b');
+
+            // Meja Mahoni Bos & Kursi Kulit di Kanan
+            const deskX = bLeft + bWidth - 118;
+            pxRect(deskX + 54, floorBottomY - 30, 18, 28, '#18181b'); // Kursi kulit
+            pxRect(deskX, floorBottomY - 18, 56, 16, '#451a03');
+            pxRect(deskX + 2, floorBottomY - 16, 52, 3, '#78350f');
+            // Laptop & Cangkir Kopi di Meja
+            pxRect(deskX + 12, floorBottomY - 26, 16, 8, '#334155');
+            pxRect(deskX + 36, floorBottomY - 23, 6, 5, '#f8fafc');
+
+            // Tentukan Perilaku Bos berdasarkan kondisi karyawan aktif:
+            // - calm: semua karyawan aktif Normal -> duduk santai di kursi sambil ngopi
+            // - patrol: ada karyawan aktif Malas/Marah -> berdiri jalan mondar-mandir pelan
+            // - panic: SEMUA karyawan aktif Burnout -> lari mondar-mandir sangat cepat & panik!
+            const bx = bossState.x;
+            const by = floorBottomY;
+
+            if (customSprites.boss) {
+                const drawX = bossState.mode === 'calm' ? (deskX + 52) : (bx - 14);
+                const bounce = bossState.mode === 'panic' ? Math.abs(Math.sin(animTick * 24)) * 3 : 0;
+                ctx.drawImage(customSprites.boss, Math.round(drawX), Math.round(by - 42 - bounce), 30, 34);
+            } else if (bossState.mode === 'calm') {
+                // Bos Duduk Santai di Kursi Eksekutif Sambil Ngopi
+                const sx = deskX + 58;
+                const sip = Math.sin(animTick * 3) > 0.4 ? -2 : 0;
+                // Badan jas hitam
+                pxRect(sx - 7, by - 25, 14, 13, '#090d16');
+                pxRect(sx - 2, by - 25, 4, 9, '#ffffff');
+                pxRect(sx - 1, by - 24, 2, 7, '#ef4444'); // Dasi merah
+                // Kepala Bos
+                pxRect(sx - 6, by - 37, 12, 12, '#fed7aa');
+                pxRect(sx - 6, by - 39, 12, 3, '#94a3b8'); // Rambut uban rapi
+                // Kacamata hitam
+                pxRect(sx - 5, by - 33, 4, 2, '#090d16');
+                pxRect(sx + 1, by - 33, 4, 2, '#090d16');
+                // Tangan memegang cangkir kopi hangat
+                pxRect(sx - 11, by - 24 + sip, 5, 4, '#ffffff');
+                pxRect(sx - 10, by - 28 + sip, 2, 3, 'rgba(255,255,255,0.6)');
+            } else {
+                // Bos Berdiri Berjalan / Berlari Panik
+                const isPanic = bossState.mode === 'panic';
+                const step = Math.sin(animTick * (isPanic ? 28 : 10)) * 2.5;
+                const bounce = isPanic ? Math.abs(Math.sin(animTick * 28)) * 3 : Math.abs(Math.sin(animTick * 10)) * 1;
+                const skin = isPanic ? '#fca5a5' : '#fed7aa';
+
+                // Kaki melangkah
+                pxRect(bx - 5 + step, by - 10, 4, 10, '#090d16');
+                pxRect(bx + 1 - step, by - 10, 4, 10, '#1e293b');
+
+                // Jas Eksekutif
+                pxRect(bx - 7, by - 24 - bounce, 14, 14, '#090d16');
+                pxRect(bx - 2, by - 24 - bounce, 4, 10, '#ffffff');
+                pxRect(bx - 1, by - 23 - bounce, 2, 8, '#ef4444');
+
+                // Kepala
+                pxRect(bx - 6, by - 36 - bounce, 12, 12, skin);
+                pxRect(bx - 6, by - 38 - bounce, 12, 3, '#94a3b8');
+
+                if (isPanic) {
+                    // Tangan di atas kepala + keringat bercucuran!
+                    pxRect(bx - 10, by - 38 - bounce, 3, 12, '#090d16');
+                    pxRect(bx + 7, by - 38 - bounce, 3, 12, '#090d16');
+                    // Mata melotot & mulut panik
+                    pxRect(bx - 4, by - 32 - bounce, 3, 3, '#ffffff');
+                    pxRect(bx + 1, by - 32 - bounce, 3, 3, '#ffffff');
+                    pxRect(bx - 3, by - 28 - bounce, 6, 3, '#7f1d1d');
+                    // Keringat panik
+                    pxRect(bx - 10, by - 33, 2, 3, '#38bdf8');
+                    pxRect(bx + 9, by - 31, 2, 3, '#38bdf8');
+                } else {
+                    // Mode Patroli: membawa clipboard
+                    pxRect(bx - 4, by - 32 - bounce, 3, 2, '#090d16');
+                    pxRect(bx + 1, by - 32 - bounce, 3, 2, '#090d16');
+                    pxRect(bx + 6, by - 21 - bounce, 6, 8, '#d97706');
+                }
+            }
+
+            // Balon Ucapan Bos
+            const speechX = bossState.mode === 'calm' ? (deskX + 42) : bx;
+            const speechW = Math.min(180, bossState.speech.length * 4.5 + 14);
+            const sxBox = Math.max(bLeft + 10, Math.min(bLeft + bWidth - speechW - 10, speechX - speechW / 2));
+            pxRect(sxBox, floorTopY + 8, speechW, 13, '#ffffff');
+            ctx.fillStyle = bossState.mode === 'panic' ? '#dc2626' : '#090d16';
+            ctx.font = 'bold 6px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(bossState.speech, sxBox + speechW / 2, floorTopY + 17);
+
+            // Label Lantai Bos
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 6px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`LT ${state.unlockedFloors + 1} • RUANG DIREKSI`, bLeft + 8, floorTopY + 11);
+        }
+
+        // Gambar Ruang Server Bawah Tanah (Area Klik Utama)
+        function drawUndergroundServerRoom(serverY, animTick) {
+            const bLeft = 18;
+            const bWidth = LOGICAL_W - 36;
+            const pulseOffset = Math.round(serverPulse * 2);
+
+            // Dinding Beton Bawah Tanah
+            pxRect(bLeft, serverY, bWidth, SERVER_H, '#0f172a');
+            pxRect(bLeft + 3, serverY + 3, bWidth - 6, SERVER_H - 6, '#1e293b');
+
+            // Pipa Pendingin Sian di Langit-Langit Server
+            pxRect(bLeft + 8, serverY + 6, bWidth - 16, 4, '#0284c7');
+            pxRect(bLeft + 8, serverY + 7, bWidth - 16, 1, '#7dd3fc');
+
+            // 5 Rak Server Utama dengan Lampu LED Berkedip
+            const rackCount = 5;
+            const rackW = 64;
+            const rackGap = 14;
+            const startX = bLeft + 34;
+
+            for (let r = 0; r < rackCount; r++) {
+                const rx = startX + r * (rackW + rackGap);
+                const ry = serverY + 16 - pulseOffset;
+                pxRect(rx, ry, rackW, 56, '#090d16');
+                pxRect(rx + 2, ry + 2, rackW - 4, 52, '#111827');
+
+                // Slot Blade & LED Indikator
+                for (let b = 0; b < 5; b++) {
+                    const by = ry + 5 + b * 10;
+                    pxRect(rx + 5, by, rackW - 10, 7, '#1f2937');
+                    const blink = ((Math.floor(animTick * 8) + r + b) % 3 === 0);
+                    pxRect(rx + 8, by + 2, 3, 3, blink ? '#22c55e' : '#14532d');
+                    pxRect(rx + 14, by + 2, 3, 3, serverPulse > 0.1 ? '#38bdf8' : '#0369a1');
+                    pxRect(rx + rackW - 12, by + 2, 4, 3, (r === 2 && blink) ? '#f59e0b' : '#374151');
+                }
+            }
+
+            // Label & Tombol Visual Overclock
+            ctx.fillStyle = serverPulse > 0.1 ? '#fde047' : '#38bdf8';
+            ctx.font = 'bold 7px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`⚡ RUANG SERVER BAWAH TANAH LV.${state.serverLevel} (KLIK UNTUK OVERCLOCK!) ⚡`, LOGICAL_W / 2, serverY + SERVER_H - 4);
+
+            // Daftarkan Hitbox Klik Server Bawah Tanah
+            interactiveHitboxes.push({
+                type: 'server',
+                x: bLeft,
+                y: serverY,
+                w: bWidth,
+                h: SERVER_H
+            });
+        }
+
+        // Render Keseluruhan Adegan Kanvas
+        function renderScene(animTick) {
+            const logicalH = getLogicalHeight();
+            if (canvas.height !== logicalH) {
+                canvas.height = logicalH;
+            }
+
+            ctx.imageSmoothingEnabled = false;
+            interactiveHitboxes = [];
+
+            const sky = getSkyCycle(animTick);
+            document.getElementById('ui-time-badge').textContent = sky.label;
+
+            // 1. Langit Kota (Siang / Sore / Malam)
+            pxRect(0, 0, LOGICAL_W, logicalH, sky.skyTop);
+            pxRect(0, 45, LOGICAL_W, logicalH * 0.45, sky.skyBottom);
+
+            // Matahari / Bulan & Bintang Malam
+            if (sky.isNight) {
+                pxRect(sky.sunX, sky.sunY, 10, 10, '#fef08a');
+                pxRect(sky.sunX + 3, sky.sunY, 8, 8, sky.skyTop);
+                const stars = [[95, 14], [160, 24], [240, 12], [330, 22], [410, 15], [445, 28]];
+                stars.forEach(([sx, sy], idx) => {
+                    if (Math.floor(animTick * 2 + idx) % 3 !== 0) {
+                        pxRect(sx, sy, 2, 2, '#f8fafc');
+                    }
+                });
+            } else {
+                pxRect(sky.sunX, sky.sunY, 12, 12, '#fde047');
+            }
+
+            // Awan Pixel Art Bergerak Pelan
+            for (let c = 0; c < 3; c++) {
+                const cx = ((animTick * (4 + c) + c * 165) % (LOGICAL_W + 80)) - 40;
+                const cy = 16 + c * 11;
+                const cloudColor = sky.isNight ? 'rgba(148, 163, 184, 0.25)' : 'rgba(255, 255, 255, 0.78)';
+                pxRect(cx, cy, 26, 6, cloudColor);
+                pxRect(cx + 5, cy - 4, 14, 5, cloudColor);
+            }
+
+            // 2. Lapisan Tanah Bawah & Area Parkiran di Dasar
+            const parkingY = logicalH - PARKING_H - 4;
+            const serverY = parkingY - SERVER_H - 6;
+            pxRect(0, serverY - 4, LOGICAL_W, SERVER_H + PARKING_H + 14, '#1c1917');
+            pxRect(0, serverY - 4, LOGICAL_W, 4, '#57534e');
+
+            // 3. Struktur Utama Gedung (Atap -> Ruang Bos -> Lantai Kerja N..1)
+            const bLeft = 18;
+            const bWidth = LOGICAL_W - 36;
+            const bTop = ROOF_H;
+            const totalFloors = state.unlockedFloors + 1;
+            const buildingBottomY = bTop + totalFloors * FLOOR_H;
+
+            // Semak-semak di Sisi Kiri dan Kanan Sepanjang Gedung
+            for (let sy = bTop + 34; sy <= buildingBottomY; sy += 46) {
+                drawPixelBushes(11, sy, 1, false, animTick);
+                drawPixelBushes(LOGICAL_W - 11, sy, 1, true, animTick);
+            }
+
+            // Atap Gedung & Antena Pemancar
+            pxRect(bLeft - 4, bTop - 8, bWidth + 8, 8, '#090d16');
+            pxRect(bLeft + 24, bTop - 24, 3, 16, '#64748b');
+            const beaconOn = Math.floor(animTick * 3) % 2 === 0;
+            pxRect(bLeft + 24, bTop - 27, 3, 3, beaconOn ? '#ef4444' : '#7f1d1d');
+
+            // Papan Nama Gedung di Atap
+            pxRect(LOGICAL_W / 2 - 74, bTop - 22, 148, 14, '#090d16');
+            pxRect(LOGICAL_W / 2 - 72, bTop - 20, 144, 10, '#1e293b');
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 7px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('PT. LEMBUR ABADI TBK', LOGICAL_W / 2, bTop - 13);
+
+            // Kerangka Luar Gedung
+            pxRect(bLeft, bTop, bWidth, totalFloors * FLOOR_H, '#090d16');
+
+            // Lantai Paling Atas (Index Visual 0) = RUANG BOS
+            drawBossPenthouse(bLeft, bWidth, bTop, animTick);
+
+            // Lantai Kerja dari Atas ke Bawah (Lantai Kerja tertinggi -> Lantai 1)
+            for (let visIdx = 1; visIdx < totalFloors; visIdx++) {
+                const floorIndex = state.unlockedFloors - visIdx; // 0 = Lantai 1
+                const floorTopY = bTop + visIdx * FLOOR_H;
+                const floorBottomY = floorTopY + FLOOR_H;
+
+                // Dinding & Lantai Ruangan
+                pxRect(bLeft + 4, floorTopY + 2, bWidth - 8, FLOOR_H - 4, '#1e293b');
+                pxRect(bLeft + 4, floorBottomY - 4, bWidth - 8, 4, '#0f172a');
+
+                // AC Sentral di Tengah Atas Lantai (jika sudah dipasang)
+                if (state.acFloors[floorIndex]) {
+                    drawCentralAC(bLeft + bWidth / 2, floorTopY, animTick);
+                }
+
+                // 4 Meja Kubikel di Kiri-Tengah + 1 Slot Kanan untuk Pojok Pantri
+                const deskStartX = bLeft + 14;
+                const deskSpacing = 74;
+                const staffCount = state.staffPerFloor[floorIndex];
+
+                for (let s = 0; s < 4; s++) {
+                    const dx = deskStartX + s * deskSpacing;
+                    const hasStaff = s < staffCount;
+                    drawCubicleDesk(dx, floorBottomY - 4, state.pcTier, animTick, hasStaff);
+
+                    if (hasStaff) {
+                        const stressVal = state.stressGrid[floorIndex][s];
+                        const stage = getStressStage(stressVal);
+                        const workerX = dx + 33;
+                        drawChibiWorker(workerX, floorBottomY - 4, stage, floorIndex * 4 + s, animTick);
+
+                        // Daftarkan Hitbox Klik Karyawan untuk Relaksasi
+                        interactiveHitboxes.push({
+                            type: 'worker',
+                            floor: floorIndex,
+                            slot: s,
+                            x: dx,
+                            y: floorTopY + 12,
+                            w: 66,
+                            h: FLOOR_H - 14
+                        });
+                    }
+                }
+
+                // Posisi ke-5 (Kanan): Pojok Pantri atau Area Kosong Bertanda
+                const pantryX = deskStartX + 4 * deskSpacing + 4;
+                if (state.pantryFloors[floorIndex]) {
+                    drawFloorPantry(pantryX, floorBottomY - 4, animTick);
+                } else {
+                    pxRect(pantryX + 4, floorBottomY - 16, 36, 12, 'rgba(15, 23, 42, 0.55)');
+                    ctx.fillStyle = '#475569';
+                    ctx.font = 'bold 5px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('SLOT PANTRI', pantryX + 22, floorBottomY - 9);
+                }
+
+                // Nomor Lantai di Pojok Kiri Atas
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = 'bold 6px monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`LT ${floorIndex + 1}`, bLeft + 8, floorTopY + 10);
+            }
+
+            // 4. Ruang Server Bawah Tanah
+            drawUndergroundServerRoom(serverY, animTick);
+
+            // 5. Area Parkiran & Semak-Semak di Bawah
+            drawParkingLot(parkingY, animTick, sky.isNight);
+
+            // 6. Partikel & Floating Text
+            particles.forEach(p => {
+                ctx.fillStyle = p.color;
+                ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+            });
+
+            floatingTexts.forEach(ft => {
+                ctx.globalAlpha = Math.max(0, Math.min(1, ft.life));
+                ctx.fillStyle = '#090d16';
+                ctx.font = `bold ${ft.size}px monospace`;
+                ctx.textAlign = 'center';
+                ctx.fillText(ft.text, Math.round(ft.x) + 1, Math.round(ft.y) + 1);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+                ctx.globalAlpha = 1;
+            });
+        }
+
+        // --- 7. EFEK PARTIKEL & INTERAKSI KLIK KANVAS ---
+        function spawnFloatingText(x, y, text, color = '#fde047', size = 9) {
+            floatingTexts.push({
+                x, y, text, color, size,
+                vx: (Math.random() - 0.5) * 14,
+                vy: -26 - Math.random() * 10,
+                life: 1.0
+            });
+        }
+
+        function spawnParticles(x, y, colors, count = 8) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x, y,
+                    vx: (Math.random() - 0.5) * 75,
+                    vy: -30 - Math.random() * 55,
+                    gravity: 140,
+                    size: 2 + Math.floor(Math.random() * 2),
+                    color: colors[i % colors.length],
+                    life: 0.7 + Math.random() * 0.4
+                });
+            }
+        }
+
+        function handleCanvasPointer(clientX, clientY) {
+            if (isPausedByMgmt) return;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = LOGICAL_W / rect.width;
+            const scaleY = getLogicalHeight() / rect.height;
+            const lx = (clientX - rect.left) * scaleX;
+            const ly = (clientY - rect.top) * scaleY;
+
+            // Cek klik pada Karyawan dulu (prioritas relaksasi stres)
+            for (const box of interactiveHitboxes) {
+                if (box.type === 'worker' && lx >= box.x && lx <= box.x + box.w && ly >= box.y && ly <= box.y + box.h) {
+                    const currentStress = state.stressGrid[box.floor][box.slot];
+                    const stage = getStressStage(currentStress);
+
+                    if (stage >= 1) {
+                        // Relaksasi berhasil! Reset stres ke 0 dan beri bonus uang
+                        state.stressGrid[box.floor][box.slot] = 0;
+                        const bonus = Math.max(10, Math.floor(getClickPower() * (stage * 1.4)));
+                        state.money += bonus;
+                        state.kpi += stage * 3;
+                        sfx.playRelax();
+                        spawnFloatingText(lx, ly - 8, `💆 RELAKS! +${formatRupiah(bonus)}`, '#4ade80', 8);
+                        spawnParticles(lx, ly, ['#f472b6', '#4ade80', '#fde047'], 10);
+                    } else {
+                        // Karyawan sudah bugar, beri semangat kecil
+                        state.stressGrid[box.floor][box.slot] = Math.max(0, currentStress - 0.12);
+                        sfx.playServerClick();
+                        spawnFloatingText(lx, ly - 8, `👍 SEMANGAT!`, '#38bdf8', 7);
+                    }
+                    return;
+                }
+            }
+
+            // Cek klik pada Ruang Server Bawah Tanah
+            for (const box of interactiveHitboxes) {
+                if (box.type === 'server' && lx >= box.x && lx <= box.x + box.w && ly >= box.y && ly <= box.y + box.h) {
+                    const gain = getClickPower();
+                    state.money += gain;
+                    state.kpi += 1;
+                    serverPulse = 1.0;
+                    sfx.playServerClick();
+                    spawnFloatingText(lx, ly - 6, `+${formatRupiah(gain)}`, '#38bdf8', 9);
+                    spawnParticles(lx, ly, ['#38bdf8', '#22c55e', '#fde047'], 6);
+                    return;
+                }
+            }
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            handleCanvasPointer(e.clientX, e.clientY);
+        });
+
+        // --- 8. UI PANEL UPGRADE, DRAWER SLIDE-OVER & EVENT HANDLER ---
+        function buildSingleUpgradeCard(upg, prefixId) {
+            const count = upg.getCount();
+            const maxVal = upg.getMax();
+            const maxed = upg.isMaxed();
+            const cost = upg.getCost();
+            const titleText = typeof upg.title === 'function' ? upg.title() : upg.title;
+            const descText = typeof upg.desc === 'function' ? upg.desc() : upg.desc;
+
+            const card = document.createElement('div');
+            card.className = 'bg-[#151b2b] border-2 border-black rounded p-2.5 flex items-center justify-between gap-2.5';
+            card.innerHTML = `
+                <div class="flex items-start gap-2.5 flex-1 min-w-0">
+                    <div class="w-10 h-10 bg-[#222b42] border-2 border-black rounded flex items-center justify-center text-xl shrink-0">
+                        ${upg.icon}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-bold text-lg text-white truncate">${titleText}</span>
+                            <span class="text-xs bg-slate-800 text-amber-300 px-1.5 py-0.5 rounded border border-slate-600 shrink-0">
+                                ${count}/${maxVal}
+                            </span>
+                        </div>
+                        <p class="text-slate-300 text-sm leading-tight mt-0.5">${descText}</p>
+                    </div>
+                </div>
+                <button id="${prefixId}-${upg.id}" class="pixel-btn px-3 py-2 rounded text-sm font-bold shrink-0 min-w-[90px] text-center" ${maxed ? 'disabled' : ''}>
+                    ${maxed ? 'MAKSIMAL' : formatRupiah(cost)}
+                </button>
+            `;
+
+            const btn = card.querySelector(`#${prefixId}-${upg.id}`);
+            btn.addEventListener('click', () => {
+                const currentCost = upg.getCost();
+                if (!upg.isMaxed() && state.money >= currentCost) {
+                    state.money -= currentCost;
+                    upg.buy();
+                    sfx.playUpgrade();
+                    spawnFloatingText(LOGICAL_W / 2, getLogicalHeight() / 2, 'UPGRADE BERHASIL!', '#38bdf8', 11);
+                    saveGame();
+                    renderUpgradeCards();
+                    updateUI();
+                }
+            });
+
+            return card;
+        }
+
+        function renderUpgradeCards() {
+            const listEl = document.getElementById('upgrade-list');
+            const drawerListEl = document.getElementById('drawer-tab-upgrades');
+            listEl.innerHTML = '';
+            drawerListEl.innerHTML = '';
+
+            UPGRADES.forEach(upg => {
+                listEl.appendChild(buildSingleUpgradeCard(upg, 'upg-btn'));
+                drawerListEl.appendChild(buildSingleUpgradeCard(upg, 'drawer-upg-btn'));
+            });
+        }
+
+        // Kontrol Buka/Tutup Drawer Manajemen Kantor (Geser Kiri ke Kanan + Auto-Pause)
+        function setMgmtDrawerOpen(open, initialTab = 'upgrades') {
+            const overlay = document.getElementById('mgmt-drawer-overlay');
+            const panel = document.getElementById('mgmt-drawer-panel');
+            sfx.playServerClick();
+
+            if (open) {
+                isPausedByMgmt = true;
+                switchDrawerTab(initialTab);
+                overlay.classList.remove('hidden');
+                renderUpgradeCards();
+                updateUI();
+                requestAnimationFrame(() => {
+                    panel.classList.remove('-translate-x-full');
+                });
+            } else {
+                isPausedByMgmt = false;
+                panel.classList.add('-translate-x-full');
+                setTimeout(() => {
+                    if (!isPausedByMgmt) overlay.classList.add('hidden');
+                }, 240);
+                updateUI();
+            }
+        }
+
+        function switchDrawerTab(tabName) {
+            const tabUpgrades = document.getElementById('drawer-tab-upgrades');
+            const tabAssets = document.getElementById('drawer-tab-assets');
+            const btnUpgrades = document.getElementById('tab-btn-upgrades');
+            const btnAssets = document.getElementById('tab-btn-assets');
+
+            if (tabName === 'assets') {
+                tabUpgrades.classList.add('hidden');
+                tabAssets.classList.remove('hidden');
+                btnAssets.classList.add('pixel-btn-cyan');
+                btnUpgrades.classList.remove('pixel-btn-cyan');
+            } else {
+                tabAssets.classList.add('hidden');
+                tabUpgrades.classList.remove('hidden');
+                btnUpgrades.classList.add('pixel-btn-cyan');
+                btnAssets.classList.remove('pixel-btn-cyan');
+            }
+        }
+
+        document.getElementById('btn-floating-mgmt').addEventListener('click', () => setMgmtDrawerOpen(true, 'upgrades'));
+        document.getElementById('btn-open-studio-quick').addEventListener('click', () => setMgmtDrawerOpen(true, 'assets'));
+        document.getElementById('btn-close-mgmt').addEventListener('click', () => setMgmtDrawerOpen(false));
+        document.getElementById('btn-resume-mgmt').addEventListener('click', () => setMgmtDrawerOpen(false));
+        document.getElementById('mgmt-drawer-overlay').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) setMgmtDrawerOpen(false);
+        });
+
+        document.getElementById('tab-btn-upgrades').addEventListener('click', () => switchDrawerTab('upgrades'));
+        document.getElementById('tab-btn-assets').addEventListener('click', () => switchDrawerTab('assets'));
+
+        // Event Upload & Reset Custom Sprite PNG
+        document.querySelectorAll('input[type="file"][data-asset-key]').forEach(input => {
+            input.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                const key = e.target.getAttribute('data-asset-key');
+                if (!file || !key) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    applyCustomSpriteImage(key, ev.target.result);
+                    saveCustomSprites();
+                    sfx.playUpgrade();
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+
+        document.querySelectorAll('button[data-reset-asset]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.getAttribute('data-reset-asset');
+                applyCustomSpriteImage(key, null);
+                saveCustomSprites();
+                sfx.playServerClick();
+            });
+        });
+
+        // Tombol Aksi Cepat: Kopi Massal & Teknisi
+        document.getElementById('btn-boost').addEventListener('click', () => {
+            if (boostActive || boostCooldown > 0 || isPausedByMgmt) return;
+            boostActive = true;
+            boostTimeLeft = 15;
+            boostCooldown = 45;
+
+            // Hilangkan stres seluruh karyawan aktif
+            for (let f = 0; f < state.unlockedFloors; f++) {
+                for (let s = 0; s < state.staffPerFloor[f]; s++) {
+                    state.stressGrid[f][s] = 0;
+                }
+            }
+
+            sfx.playBoost();
+            spawnFloatingText(LOGICAL_W / 2, getLogicalHeight() * 0.4, '☕ KOPI MASSAL! SEMUA BUGAR!', '#fbbf24', 11);
+            updateUI();
+        });
+
+        // Tombol Mute & Reset Data
+        document.getElementById('btn-mute').addEventListener('click', (e) => {
+            sfx.muted = !sfx.muted;
+            e.target.textContent = sfx.muted ? '🔇' : '🔊';
+        });
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        });
+        document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+            document.getElementById('reset-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+            localStorage.removeItem(SAVE_KEY);
+            state = JSON.parse(JSON.stringify(defaultState));
+            boostActive = false;
+            boostTimeLeft = 0;
+            boostCooldown = 0;
+            document.getElementById('reset-modal').classList.add('hidden');
+            renderUpgradeCards();
+            updateUI();
+        });
+
+        // --- 9. UPDATE UI HUD & LOOP SIMULASI UTAMA ---
+        function updateUI() {
+            document.getElementById('ui-money').textContent = formatRupiah(state.money);
+            document.getElementById('ui-dps').textContent = `+${formatRupiah(getDPS())} / dtk`;
+            document.getElementById('ui-kpi').textContent = `${formatNumber(state.kpi)} KPI`;
+            document.getElementById('ui-click-val').textContent = formatRupiah(getClickPower());
+
+            document.getElementById('drawer-ui-money').textContent = formatRupiah(state.money);
+            document.getElementById('drawer-ui-dps').textContent = `+${formatRupiah(getDPS())} / dtk`;
+
+            const totalStaff = getTotalStaff();
+            const maxStaff = state.unlockedFloors * 4;
+            document.getElementById('ui-staff-count').textContent = `Lantai: ${state.unlockedFloors}/4 | Staf: ${totalStaff}/${maxStaff}`;
+
+            // Evaluasi kondisi mental karyawan & mode perilaku Bos
+            let burnoutCount = 0;
+            let tiredOrAngryCount = 0;
+
+            for (let f = 0; f < state.unlockedFloors; f++) {
+                for (let s = 0; s < state.staffPerFloor[f]; s++) {
+                    const st = getStressStage(state.stressGrid[f][s]);
+                    if (st === 3) burnoutCount++;
+                    else if (st >= 1) tiredOrAngryCount++;
+                }
+            }
+
+            const mentalHudEl = document.getElementById('ui-mental-hud');
+            const summaryEl = document.getElementById('ui-burnout-summary');
+            summaryEl.textContent = `${burnoutCount}/${totalStaff} Burnout`;
+
+            if (totalStaff > 0 && burnoutCount === totalStaff) {
+                bossState.mode = 'panic';
+                mentalHudEl.textContent = '😱 SEMUA BURNOUT • 🚨 BOS PANIK!';
+                mentalHudEl.className = 'text-red-400 text-base sm:text-lg font-bold leading-none mt-1 animate-pulse';
+                summaryEl.className = 'text-red-400 font-pixel-body text-base font-bold';
+            } else if (burnoutCount > 0 || tiredOrAngryCount > 0) {
+                bossState.mode = 'patrol';
+                mentalHudEl.textContent = `😤 ${burnoutCount + tiredOrAngryCount} Stres • 📋 Bos Patroli`;
+                mentalHudEl.className = 'text-amber-300 text-base sm:text-lg font-bold leading-none mt-1';
+                summaryEl.className = 'text-amber-300 font-pixel-body text-base font-bold';
+            } else {
+                bossState.mode = 'calm';
+                mentalHudEl.textContent = '😊 Semua Bugar • ☕ Bos Ngopi';
+                mentalHudEl.className = 'text-emerald-300 text-base sm:text-lg font-bold leading-none mt-1';
+                summaryEl.className = 'text-emerald-400 font-pixel-body text-base font-bold';
+            }
+
+            // Badge Notifikasi Upgrade Terjangkau pada Tombol Floating Kiri
+            const hasAffordable = UPGRADES.some(u => !u.isMaxed() && state.money >= u.getCost());
+            const badgeEl = document.getElementById('floating-notif-badge');
+            if (hasAffordable) badgeEl.classList.remove('hidden');
+            else badgeEl.classList.add('hidden');
+
+            // Update status tombol Boost Kopi Massal
+            const boostBtn = document.getElementById('btn-boost');
+            const boostBadge = document.getElementById('boost-status-badge');
+            const boostBanner = document.getElementById('boost-banner');
+            const boostTimerEl = document.getElementById('boost-timer');
+
+            if (boostActive) {
+                boostBtn.disabled = true;
+                boostBadge.textContent = `${Math.ceil(boostTimeLeft)}d`;
+                boostBanner.classList.remove('hidden');
+                boostTimerEl.textContent = Math.ceil(boostTimeLeft);
+            } else if (boostCooldown > 0) {
+                boostBtn.disabled = true;
+                boostBadge.textContent = `CD ${Math.ceil(boostCooldown)}d`;
+                boostBanner.classList.add('hidden');
+            } else {
+                boostBtn.disabled = false;
+                boostBadge.textContent = 'SIAP!';
+                boostBanner.classList.add('hidden');
+            }
+
+            // Sync status tombol upgrade (panel kanan & drawer kiri)
+            UPGRADES.forEach(upg => {
+                const canAfford = !upg.isMaxed() && state.money >= upg.getCost();
+                const btnRight = document.getElementById(`upg-btn-${upg.id}`);
+                const btnDrawer = document.getElementById(`drawer-upg-btn-${upg.id}`);
+                if (btnRight && !upg.isMaxed()) btnRight.disabled = !canAfford;
+                if (btnDrawer && !upg.isMaxed()) btnDrawer.disabled = !canAfford;
+            });
+        }
+
+        let lastTime = performance.now();
+        let animTick = 0;
+        let autoSaveTimer = 0;
+
+        function gameLoop(now) {
+            const rawDt = Math.min((now - lastTime) / 1000, 0.1);
+            lastTime = now;
+
+            // Jeda simulasi saat jendela Manajemen Kantor terbuka
+            const dt = isPausedByMgmt ? 0 : rawDt;
+            animTick += dt;
+
+            if (!isPausedByMgmt) {
+                // 1. Pendapatan Otomatis per Detik
+                const dps = getDPS();
+                if (dps > 0) {
+                    state.money += dps * dt;
+                    state.kpi += (dps / 10) * dt;
+                }
+
+                // 2. Progres Stres / Burnout Karyawan (~70-95 detik untuk burnout penuh tanpa AC/Pantri)
+                const pcResist = PC_TIERS[state.pcTier].stressResist;
+                for (let f = 0; f < state.unlockedFloors; f++) {
+                    const acResist = state.acFloors[f] ? 0.65 : 1.0;
+                    const pantryResist = state.pantryFloors[f] ? 0.82 : 1.0;
+                    const baseRate = (1 / 78) * pcResist * acResist * pantryResist;
+
+                    for (let s = 0; s < state.staffPerFloor[f]; s++) {
+                        if (!boostActive && state.stressGrid[f][s] < 1.0) {
+                            state.stressGrid[f][s] = Math.min(1.0, state.stressGrid[f][s] + baseRate * dt);
+                        }
+                    }
+                }
+
+                // 3. Pergerakan & Dialog Dinamis Bos
+                const minBossX = 48;
+                const maxBossX = LOGICAL_W - 155;
+                if (bossState.mode === 'panic') {
+                    bossState.x += bossState.dir * 145 * dt;
+                    if (bossState.x >= maxBossX) { bossState.x = maxBossX; bossState.dir = -1; }
+                    if (bossState.x <= minBossX) { bossState.x = minBossX; bossState.dir = 1; }
+                } else if (bossState.mode === 'patrol') {
+                    bossState.x += bossState.dir * 34 * dt;
+                    if (bossState.x >= maxBossX) { bossState.x = maxBossX; bossState.dir = -1; }
+                    if (bossState.x <= minBossX) { bossState.x = minBossX; bossState.dir = 1; }
+                }
+
+                bossState.speechTimer -= dt;
+                if (bossState.speechTimer <= 0) {
+                    bossState.speechTimer = bossState.mode === 'panic' ? 2.2 : 4.5;
+                    if (bossState.mode === 'panic') {
+                        const panicLines = ["TOLONG! SEMUA STAF BURNOUT!", "KLIK KARYAWAN SEKARANG!", "DEADLINE HANCUR BERANTAKAN!"];
+                        bossState.speech = panicLines[Math.floor(Math.random() * panicLines.length)];
+                    } else if (bossState.mode === 'patrol') {
+                        const patrolLines = ["Ada yang mulai mengantuk...", "Ayo fokus ke target Q4!", "Cek kondisi AC & Pantri!"];
+                        bossState.speech = patrolLines[Math.floor(Math.random() * patrolLines.length)];
+                    } else {
+                        const calmLines = ["Kopi pagi yang nikmat~", "Produktivitas mantap!", "Target perusahaan aman."];
+                        bossState.speech = calmLines[Math.floor(Math.random() * calmLines.length)];
+                    }
+                }
+
+                // 4. Timer Boost & Cooldown
+                if (boostActive) {
+                    boostTimeLeft -= dt;
+                    if (boostTimeLeft <= 0) {
+                        boostActive = false;
+                        boostTimeLeft = 0;
+                    }
+                } else if (boostCooldown > 0) {
+                    boostCooldown = Math.max(0, boostCooldown - dt);
+                }
+
+                // 5. Update Fisika Partikel & Floating Text
+                if (serverPulse > 0) serverPulse = Math.max(0, serverPulse - dt * 3.5);
+
+                floatingTexts.forEach(ft => {
+                    ft.x += ft.vx * dt;
+                    ft.y += ft.vy * dt;
+                    ft.life -= dt * 0.95;
+                });
+                floatingTexts = floatingTexts.filter(ft => ft.life > 0);
+
+                particles.forEach(p => {
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.vy += p.gravity * dt;
+                    p.life -= dt * 1.15;
+                });
+                particles = particles.filter(p => p.life > 0);
+
+                // 6. Auto-Save setiap 10 detik
+                autoSaveTimer += dt;
+                if (autoSaveTimer >= 10) {
+                    autoSaveTimer = 0;
+                    saveGame();
+                }
+            }
+
+            renderScene(animTick);
+            updateUI();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // --- 10. INISIALISASI SAAT HALAMAN DIMUAT ---
+        window.onload = function () {
+            canvas.width = LOGICAL_W;
+            canvas.height = getLogicalHeight();
+            loadGame();
+            loadCustomSprites();
+            renderUpgradeCards();
+            updateUI();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
